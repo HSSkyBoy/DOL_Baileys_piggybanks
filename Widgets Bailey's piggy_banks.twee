@@ -314,5 +314,7 @@
 		<<unset $taken_Baileys_money >>
 		<<unset $bailey_suspect_value>>
 		<<unset $bailey_suspect_value_init_date>>
+		<<unset $bailey_distracted_today>>
+		<<unset $bailey_daytime_sneak_today>>
 	<</link>><br>
 <</widget>>

@@ -2,6 +2,9 @@
 
 <<Baileys_money_init>>
 <<bailey_suspect init>>
+<<set _alreadyStoleToday to ($visited_today is Time.days and $taken_Baileys_money isnot 0)>>
+<<set _suspectVal to (Number($bailey_suspect_value) || 0)>>
+
 <<if Time.hour lt 6 >>
 	<<if $lockpicking_tody isnot Time.days>>
 		现在是半夜，也许你可以尝试撬开贝利的小金库？
@@ -11,14 +14,42 @@
 		<br>
 	<</if>>	
 	<<steal_Baileys_money>>		<!--显示 撬开贝利的小金库-->
-<<else>>
-	<<if Time.hour gt 6 and Time.hour lt 10 >>
+<<elseif Time.hour gte 7 and Time.hour lte 9>>
+	<<if $bailey_distracted_today is Time.days>>
+		<span class="green">贝利刚被你引开或分散了注意力，趁现在赶紧动手！</span>
+		<br>
+		<<steal_Baileys_money>>
+	<<else>>
 		贝利就在旁边呢！你不能明目张胆的撬开贝利的金库而不被发现。<br>
-	<<elseif Time.hour gte 6 and Time.hour lte 17>>
-		现在是白天，你不能明目张胆的撬开贝利的金库而不被发现，等夜深人静后再来吧！<br>
-	<<elseif Time.hour gt 17 and Time.hour lte 23>>
-		就算天色已暗，你也不能明目张胆的撬开贝利的金库而不被发现，等夜深人静后再来吧！<br>
-	<</if>>	
+		<<if _alreadyStoleToday>>
+			<span class="grey">（你今天已经洗劫过这个小金库了，改天再来吧。）</span><br>
+		<<else>>
+			<<set $skulduggerydifficulty to Math.min(950, 500 + Math.round(_suspectVal * 2))>>
+			<<distracticon>><<link [[制造动静支开贝利 (0:05)|Bailey's piggy_banks distract]]>><<pass 5>><</link>><<skulduggerydifficulty>><br>
+			<<if hasSexStat("promiscuity", 2) or $baileyseduced is 1>>
+				<<ind>><<link [[上前用言语/身体缠住贝利掩护偷撬 (0:05)|Bailey's piggy_banks seduce]]>><<pass 5>><</link>><<promiscuous2>><br>
+			<</if>>
+		<</if>>
+	<</if>>
+<<else>>
+	<<if $bailey_daytime_sneak_today is Time.days>>
+		<span class="green">你留意着门外的脚步声，抓紧时间对小金库下手……</span>
+		<br>
+		<<steal_Baileys_money>>
+	<<else>>
+		<<if Time.hour lte 17>>
+			现在是白天，你不能明目张胆的撬开贝利的金库而不被发现，等夜深人静后再来吧！<br>
+		<<else>>
+			就算天色已暗，你也不能明目张胆的撬开贝利的金库而不被发现，等夜深人静后再来吧！<br>
+		<</if>>
+		<<if _alreadyStoleToday>>
+			<span class="grey">（你今天已经洗劫过这个小金库了，改天再来吧。）</span><br>
+		<<else>>
+			<<set _baseDiff to (Time.hour lte 17 ? 750 : 600)>>
+			<<set $skulduggerydifficulty to Math.min(950, _baseDiff + Math.round(_suspectVal * 2))>>
+			<<lockicon "pick">><<link [[趁走廊没人冒险潜入撬锁 (0:05)|Bailey's piggy_banks stealth]]>><<pass 5>><</link>><<skulduggerydifficulty>><<crime "trespassing">><br>
+		<</if>>
+	<</if>>
 <</if>>
 <<getouticon>><<link [[离开|Bailey's Office]]>><<endevent>><</link>><br>
 

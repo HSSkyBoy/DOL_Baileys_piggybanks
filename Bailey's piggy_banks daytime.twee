@@ -1,0 +1,121 @@
+:: Bailey's piggy_banks distract
+<<set $outside to 0>><<set $location to "home">><<effects>>
+<<bailey_suspect init>>
+<<set _suspectVal to (Number($bailey_suspect_value) || 0)>>
+<<set $skulduggerydifficulty to Math.min(950, 500 + Math.round(_suspectVal * 2))>>
+
+<<rng>>
+<<if $pronoun is "m">>"先生，"<<else>>"贝利女士，"<</if>>
+<<if $rng gte 67>>
+	你假装慌张地喊道："花园那边好像有人想翻墙拉走孤儿！"
+	<br>
+	贝利皱了皱眉，合上文件起身朝花园方向走去。
+<<elseif $rng gte 33>>
+	你压低声音说道："刚才好像看见一个可疑的家伙一直在后窗外面偷窥……"
+	<br>
+	贝利冷哼一声，大步走出办公室往宿舍走廊那边去查看。
+<<else>>
+	你喘着气跑进来说道："门外好像有警察在问孤儿院登记的事！"
+	<br>
+	贝利脸色一沉，起身快步朝前门走去。
+<</if>>
+<br><br>
+
+<<skulduggerycheck>>
+<br><br>
+<<if $skulduggerysuccess is 1>>
+	<<skulduggeryuse>>
+	<span class="green">贝利离开了好一会儿，办公室里暂时只剩下你和小金库。</span>
+	<<set $bailey_distracted_today to Time.days>>
+	<<bailey_suspect 10>><<bailey_suspect "plus">>
+	<br><br>
+	<<lockicon "pick">><<link [[趁机赶紧去撬小金库|Bailey's piggy_banks]]>><</link>>
+	<br>
+<<else>>
+	<<skulduggeryuse>>
+	你刚蹲到金库旁，<span class="red">沉重的脚步声却突然折返，阴沉着脸的贝利堵在了门口。</span>
+	<br>
+	"小鬼，你是不是觉得耍我很好玩？" <<He>>一把抓住你的手臂。
+	<<bailey_suspect 25>><<bailey_suspect "pluss">>
+	<<set $daily.baileyVisit to ($daily.baileyVisit or 0) + 1>>
+	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+	<br><br>
+	<<link [[继续|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<br>
+	<<if currentSkillValue('skulduggery') gte 600>>
+		<<getouticon>><<link [[趁隙挣脱溜进大厅|Orphanage]]>><<endevent>><<bailey_suspect 15>><</link>><<crime "trespassing">>
+		<br>
+	<</if>>
+<</if>>
+
+:: Bailey's piggy_banks seduce
+<<set $outside to 0>><<set $location to "home">><<effects>>
+<<bailey_suspect init>>
+<<set _suspectVal to (Number($bailey_suspect_value) || 0)>>
+<<if !hasSexStat("promiscuity", 2)>><<set $desperateaction to 1>><</if>>
+<<set $seductiondifficulty to Math.min(9500, 5500 + Math.round(_suspectVal * 20))>>
+
+你贴近贝利的办公桌，故意俯下身子挡住<<his>>看向墙角金库的视线，软着声音扯起房租和工作的闲话，指尖悄悄沿着桌沿摸向一旁的卡扣。
+<<promiscuity2>>
+<<silently>><<seductioncheck>><</silently>>
+<<seductionskilluptext>>
+<<seductionskill 5>>
+
+<<if $seductionrating gte $seductionrequired>>
+	贝利的目光果然被你牵住，一时没注意到你另一只手已经悄悄绕到了金库那边。<<He>>冷哼一声叫你别挡光，转头去翻另一份账本。
+	<br>
+	<span class="green">就是现在！你趁<<him>>不备快速靠近小金库。</span>
+	<<set $bailey_distracted_today to Time.days>>
+	<<bailey_suspect 15>><<bailey_suspect "plus">>
+	<br><br>
+	<<lockicon "pick">><<link [[趁贝利分心赶紧撬锁|Bailey's piggy_banks]]>><</link>>
+	<br>
+<<else>>
+	贝利眼神一冷，目光猛地顺着你的手落到了小金库上。"手脚挺不老实啊？" <<He>>一把扣住你的手腕将你拽了过来。
+	<<bailey_suspect 30>><<bailey_suspect "plusss">>
+	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+	<br><br>
+	<<if $baileyseduced is 1 or hasSexStat("promiscuity", 3)>>
+		<<link [[顺势贴上去求饶 (性)|Bailey Office Sex]]>><<set $molestationstart to 1>><</link>>
+		<br>
+	<</if>>
+	<<link [[被贝利按住教训|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<br>
+<</if>>
+
+:: Bailey's piggy_banks stealth
+<<set $outside to 0>><<set $location to "home">><<effects>>
+<<bailey_suspect init>>
+<<set _suspectVal to (Number($bailey_suspect_value) || 0)>>
+<<set _baseDiff to (Time.hour lte 17 ? 750 : 600)>>
+<<set $skulduggerydifficulty to Math.min(950, _baseDiff + Math.round(_suspectVal * 2))>>
+
+你屏住呼吸贴在门边听了一会儿走廊的脚步声，趁外面没人注意时猫着腰凑近小金库，迅速掏出开锁工具。
+<br><br>
+
+<<skulduggerycheck>>
+<<crimeUp 15 "trespassing">>
+<br><br>
+<<if $skulduggerysuccess is 1>>
+	<<skulduggeryuse>>
+	<span class="green">走廊外没人注意到办公室内的小动静，你成功给自己争取到了下手的机会！</span>
+	<<set $bailey_daytime_sneak_today to Time.days>>
+	<<bailey_suspect 10>><<bailey_suspect "plus">>
+	<br><br>
+	<<lockicon "pick">><<link [[赶紧动手撬开金库|Bailey's piggy_banks]]>><</link>><<crime "trespassing">>
+	<br>
+<<else>>
+	<<skulduggeryuse>>
+	刚碰到锁芯，外面突然传来急促的脚步声——<span class="red">回来取文件的贝利推门撞了个正着！</span>
+	<br>
+	"白天也敢往我办公室钻，胆子肥了？"
+	<<bailey_suspect 25>><<bailey_suspect "pluss">>
+	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+	<br><br>
+	<<link [[被贝利当场逮住|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<br>
+	<<if currentSkillValue('skulduggery') gte 500>>
+		<<getouticon>><<link [[慌忙闪身溜回大厅|Orphanage]]>><<endevent>><<bailey_suspect 10>><</link>><<crime "trespassing">>
+		<br>
+	<</if>>
+<</if>>
