@@ -3,13 +3,19 @@
 
 # 需求  
 - 需要使用[模组加载器](https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases)
-- 并搭配[DOL中文本地化Mod](https://github.com/NumberSir/DoL-I18n-Build/releases)使用
+- 并搭配[DOL中文本地化](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases)使用（兼容 0.5.12.13+ 及英文原版）
 
 # 贝利的小金库简介  
 **为Degrees-of-Lewdity 添加要素：**  
 * 在贝利办公室、家中添加 “贝利的小金库”，PC可于特定时段去尝试撬开它爆贝利金币。
 
 # 更新日志  
+## 0.3.2
+1.适配 DoL 0.5.x（已在 0.5.12.13 CN 版实测通过），不改动原有玩法：
+* 将已移除的 `<<lockpickicon>>` 替换为新版 `<<lockicon "pick">>`
+* 修复 `boot.json` 格式尾逗号及冗余不存在文件声明
+* 修复同日多次进入结算时 `_Baileys_money` 可能未初始化导致金钱变 NaN 的问题
+
 ## 0.3.1
 1.优化贝利存款初始化计算方式，防止贝利存款过多。
 

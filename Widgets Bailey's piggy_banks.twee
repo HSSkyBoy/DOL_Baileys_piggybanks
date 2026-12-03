@@ -116,6 +116,8 @@
 <</widget>>
 
 <<widget "rent_money_take_back">>
+	<<if _Baileys_money is undefined>><<set _Baileys_money to 0>><</if>>
+	<<if $PC_rent_money_take_back is undefined>><<set $PC_rent_money_take_back to 0>><</if>>
 	<<set _Baileys_money += $PC_rent_money_take_back>>
 	<<if $renttime gte 5 and $PC_rent_money_take_back isnot 0>>			<!--被贝利收租金三日内可取回-->
 		你在金库里发现了熟悉的东西，<span class="gold">那是你上缴给贝利的租金！</span><br>
@@ -140,7 +142,7 @@
 		<br>
 	<<else>>
 		<<if $lockpicking_tody isnot Time.days>>
-			<<lockpickicon>>
+			<<lockicon "pick">>
 			<<link [[尝试撬开贝利的小金库(0:10)|Bailey's piggy_banks]]>>
 				<<set $lockpicking_tody to Time.days>>	<!--用于锁定当日初始化参数，防止无限刷新-->
 				<<pass 10>>

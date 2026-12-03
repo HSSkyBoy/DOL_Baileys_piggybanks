@@ -1,6 +1,6 @@
 {
   "name": "Bailey's piggy_banks",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "styleFileList": [],
   "scriptFileList": [],
   "tweeFileList": [
@@ -10,10 +10,7 @@
   ],
   "imgFileList": [],
   "additionFile": [
-    "addon-replace/core_code.txt",
-    "addon-replace/log.txt",
-    "addon-replace/swich.txt",
-    "README.md",
+    "README.md"
   ],
   "addonPlugin": [
     {
@@ -24,7 +21,7 @@
         {
           "passage": "Bailey's Office",
           "findString": "<<if _options isnot 2>>",
-          "replace": "<<lockpickicon>><<link [[查看贝利的小金库|Bailey's piggy_banks]]>><</link>><br>\n<<if _options isnot 2>>"
+          "replace": "<<lockicon \"pick\">><<link [[查看贝利的小金库|Bailey's piggy_banks]]>><</link>><br>\n<<if _options isnot 2>>"
         }
       ]
     }
@@ -35,16 +32,12 @@
       "version": ">=1.1.0"
     },
     {
-      "modName": "ModLoader DoL ImageLoaderHook",
-      "version": ">=1.0.0"
-    },
-    {
       "modName": "TweeReplacer",
       "version": ">=1.0.0"
     },
     {
-      "modName": "ReplacePatcher",
-      "version": ">=1.0.0"
+      "modName": "GameVersion",
+      "version": ">=0.5.0.0"
     }
   ]
 }
