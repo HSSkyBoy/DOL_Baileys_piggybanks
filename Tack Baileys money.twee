@@ -2,6 +2,7 @@
 	
 <<Baileys_piggy_banks_money_init>> <!--初始化今日小金库的钱-->
 <<rent_money_take_back>>
+<<confiscation_take_back>>
 <<if $Baileys_money isnot 0 and $rng gte 25>>
 	<<if _Baileys_money gte 500000>>
 		你将金库里头的钱一扫而空，你获得了<<printmoney _Baileys_money>>，一想到平时贝利是如何敲诈你的，当<<nnpc_his "Bailey">>发现金库的钱消失不见气急败坏的模样

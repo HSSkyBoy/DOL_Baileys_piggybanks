@@ -87,18 +87,23 @@
 	<<elseif _args[0] is "plusss">>
 		<span class="red">|贝利怀疑+++</span>
 	<<else>>
-		<<if _bailey_suspect_value_init_date_pass gte 28>>
-			<<set _args[0] *= 1>>
-		<<elseif _bailey_suspect_value_init_date_pass gte 14>>
-			<<set _args[0] *= 1.5>>
-		<<elseif _bailey_suspect_value_init_date_pass gte 7>>
-			<<set _args[0] *= 2>>
-		<<elseif _bailey_suspect_value_init_date_pass gt 3>>
-			<<set _args[0] *= 2.5>>	
-		<<elseif _bailey_suspect_value_init_date_pass lte 3>>
-			<<set _args[0] *= 3>>		
-		<</if>>	
-		<<set $bailey_suspect_value += _args[0]>>
+		<<if $bailey_suspect_value is undefined or isNaN($bailey_suspect_value)>>
+			<<set $bailey_suspect_value to 0>>
+		<</if>>
+		<<if _bailey_suspect_value_init_date_pass isnot undefined>>
+			<<if _bailey_suspect_value_init_date_pass gte 28>>
+				<<set _args[0] *= 1>>
+			<<elseif _bailey_suspect_value_init_date_pass gte 14>>
+				<<set _args[0] *= 1.5>>
+			<<elseif _bailey_suspect_value_init_date_pass gte 7>>
+				<<set _args[0] *= 2>>
+			<<elseif _bailey_suspect_value_init_date_pass gt 3>>
+				<<set _args[0] *= 2.5>>	
+			<<elseif _bailey_suspect_value_init_date_pass lte 3>>
+				<<set _args[0] *= 3>>		
+			<</if>>
+		<</if>>
+		<<set $bailey_suspect_value += (Number(_args[0]) || 0)>>
 	<</if>>	
 <</widget>>
 
@@ -132,6 +137,65 @@
 		</div>			
 	<</if>>
 	<br>
+<</widget>>
+
+<<widget "confiscation_take_back">> <!--0.5.12 联动：只能顺手偷回部分被贝利没收的便宜衣物（≤£50），贵重衣物与家具拿不走-->
+	<<if $bailey_confiscation and Array.isArray($bailey_confiscation.items) and $bailey_confiscation.items.length gt 0>>
+		<<run
+			const allHeld = V.bailey_confiscation.items;
+			const cheap = allHeld
+				.filter(e => e && e.source === "clothing" && e.slot && e.item && (Number(e.value) || 0) <= 5000)
+				.sort((a, b) => (Number(a.value) || 0) - (Number(b.value) || 0));
+			const pickCount = cheap.length === 0 ? 0 : (cheap.length === 1 ? 1 : Math.min(3, Math.floor(cheap.length / 2)));
+			T.pb_cheap_pick = cheap.slice(0, pickCount);
+		>>
+		<<if _pb_cheap_pick.length gt 0>>
+			<div id="confiscation_take_back">
+				你在金库旁的杂物箱里翻出了几件之前被贝利没收的便宜衣物（贵重物品和家具都锁在深处拿不走）：
+				<br>
+				<<for _ci range _pb_cheap_pick>>
+					<<clothingicon _ci.item _ci.slot>> <<print (_ci.item?.cn_name_cap || setup.clothes.all?.find(e => e.name === _ci.name)?.cn_name_cap || _ci.name)>>（<<printmoney _ci.value>>）
+				<</for>>
+				<br>
+				<<capture _pb_cheap_pick>>
+					<<link "顺手偷回这部分便宜衣物">>
+						<<run
+							if (V.bailey_confiscation && Array.isArray(V.bailey_confiscation.items)) {
+								_pb_cheap_pick.forEach(entry => {
+									const idx = V.bailey_confiscation.items.indexOf(entry);
+									if (idx !== -1) {
+										if (!Array.isArray(V.wardrobe[entry.slot])) V.wardrobe[entry.slot] = [];
+										const copy = typeof clone === "function" ? clone(entry.item) : JSON.parse(JSON.stringify(entry.item));
+										V.wardrobe[entry.slot].push(copy);
+										V.bailey_confiscation.items.splice(idx, 1);
+									}
+								});
+								if (V.bailey_confiscation.items.length === 0) {
+									V.bailey_confiscation = null;
+								}
+								if (typeof Furniture !== "undefined" && typeof Furniture.wardrobeUpdate === "function") {
+									Furniture.wardrobeUpdate();
+								}
+							}
+						>>
+						<<stress -10>>
+						<<crimeUp 10 "thievery">>
+						<<bailey_suspect 20>>
+						<<replace #confiscation_take_back>>
+							你趁夜色将这几件便宜衣物悄悄塞回包里<<lstress>><<bailey_suspect "pluss">><<crime "thievery">>
+							<<if $bailey_confiscation and $bailey_confiscation.items.length gt 0>>
+								<br><span class="grey">（其余较贵重的衣物或家具依然被贝利锁在别处。）</span>
+							<</if>>
+						<</replace>>
+					<</link>><<crime "thievery">><<bailey_suspect "pluss">>
+				<</capture>>
+			</div>
+		<<else>>
+			<span class="grey">角落里锁着你被贝利没收的贵重衣物或家具，锁太沉根本搬不走……</span>
+			<br>
+		<</if>>
+		<br>
+	<</if>>
 <</widget>>
 
 <<widget "steal_Baileys_money">>		<!--显示 撬开贝利的小金库用 widget-->
