@@ -40,10 +40,10 @@
 	<<set $daily.baileyVisit to ($daily.baileyVisit or 0) + 1>>
 	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
 	<br><br>
-	<<link [[继续|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<<link [[继续|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><<set $bailey_caught_cooldown_day to Time.days>><<bailey_suspect -20>><</link>>
 	<br>
 	<<if currentSkillValue('skulduggery') gte 600>>
-		<<getouticon>><<link [[趁隙挣脱溜进大厅|Orphanage]]>><<endevent>><<bailey_suspect 15>><</link>><<crime "trespassing">>
+		<<getouticon>><<link [[趁隙挣脱溜进大厅|Orphanage]]>><<endevent>><<bailey_suspect 15>><<set $bailey_caught_cooldown_day to Time.days>><</link>><<crime "trespassing">>
 		<br>
 	<</if>>
 <</if>>
@@ -76,10 +76,10 @@
 	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
 	<br><br>
 	<<if $baileyseduced is 1 or hasSexStat("promiscuity", 3)>>
-		<<link [[顺势贴上去求饶 (性)|Bailey Office Sex]]>><<set $molestationstart to 1>><</link>>
+		<<link [[顺势贴上去求饶 (性)|Bailey Office Sex]]>><<set $molestationstart to 1>><<set $phase to 0>><<set $bailey_caught_cooldown_day to Time.days>><<bailey_suspect -20>><</link>>
 		<br>
 	<</if>>
-	<<link [[被贝利按住教训|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<<link [[被贝利按住教训|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><<set $bailey_caught_cooldown_day to Time.days>><<bailey_suspect -20>><</link>>
 	<br>
 <</if>>
 
@@ -112,10 +112,10 @@
 	<<bailey_suspect 25>><<bailey_suspect "pluss">>
 	<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
 	<br><br>
-	<<link [[被贝利当场逮住|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<<link [[被贝利当场逮住|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><<set $bailey_caught_cooldown_day to Time.days>><<bailey_suspect -20>><</link>>
 	<br>
 	<<if currentSkillValue('skulduggery') gte 500>>
-		<<getouticon>><<link [[慌忙闪身溜回大厅|Orphanage]]>><<endevent>><<bailey_suspect 10>><</link>><<crime "trespassing">>
+		<<getouticon>><<link [[慌忙闪身溜回大厅|Orphanage]]>><<endevent>><<bailey_suspect 10>><<set $bailey_caught_cooldown_day to Time.days>><</link>><<crime "trespassing">>
 		<br>
 	<</if>>
 <</if>>

@@ -7,7 +7,8 @@
     "Tack Baileys money.twee",
     "Widgets Bailey's piggy_banks.twee",
     "Bailey's piggy_banks.twee",
-    "Bailey's piggy_banks daytime.twee"
+    "Bailey's piggy_banks daytime.twee",
+    "Bailey's piggy_banks suspect.twee"
   ],
   "imgFileList": [],
   "additionFile": [
@@ -21,8 +22,23 @@
       "params": [
         {
           "passage": "Bailey's Office",
+          "findString": "<<if _options is 1>>",
+          "replace": "<<bailey_office_suspect_hook>>\n<<if _options is 1>>"
+        },
+        {
+          "passage": "Bailey's Office",
           "findString": "<<if _options isnot 2>>",
           "replace": "<<lockicon \"pick\">><<link [[查看贝利的小金库|Bailey's piggy_banks]]>><</link>><br>\n<<if _options isnot 2>>"
+        },
+        {
+          "passage": "Orphanage",
+          "findString": "<<set $outside to 0>><<set $location to \"home\">><<home_effects>><<effects>>",
+          "replace": "<<set $outside to 0>><<set $location to \"home\">><<home_effects>><<effects>>\n<<silently>><<bailey_suspect \"init\">><<bailey_suspect_stage>><</silently>>"
+        },
+        {
+          "passage": "Orphanage",
+          "findString": "<<elseif $christmas is 1 and Time.monthDay is 25 and $christmas_gift is \"clothes\" and !$christmas_event_2 and Time.dayState isnot \"night\">>",
+          "replace": "<<elseif !$eventskip and Time.hour gte 6 and Time.hour lte 21 and $bailey_suspect_value gte 140 and ($bailey_caught_cooldown_day is undefined or Time.days gt $bailey_caught_cooldown_day)>>\n\t<<bailey_hallway_suspect_intercept>>\n<<elseif $christmas is 1 and Time.monthDay is 25 and $christmas_gift is \"clothes\" and !$christmas_event_2 and Time.dayState isnot \"night\">>"
         }
       ]
     }

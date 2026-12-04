@@ -4,6 +4,7 @@
 <<bailey_suspect init>>
 <<set _alreadyStoleToday to ($visited_today is Time.days and $taken_Baileys_money isnot 0)>>
 <<set _suspectVal to (Number($bailey_suspect_value) || 0)>>
+<<bailey_suspect_stage "show">>
 
 <<if Time.hour lt 6 >>
 	<<if $lockpicking_tody isnot Time.days>>
@@ -51,7 +52,9 @@
 		<</if>>
 	<</if>>
 <</if>>
-<<getouticon>><<link [[离开|Bailey's Office]]>><<endevent>><</link>><br>
+<<if !_pb_trap_triggered>>
+	<<getouticon>><<link [[离开|Bailey's Office]]>><<endevent>><</link>><br>
+<</if>>
 
 <!--debug用-->
 <<if $debug is 1>> 

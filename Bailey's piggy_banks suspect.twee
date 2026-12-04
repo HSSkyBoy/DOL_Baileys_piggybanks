@@ -1,0 +1,322 @@
+:: Widgets Bailey Piggybanks Suspect [widget]
+
+<<widget "bailey_office_suspect_hook">>	<!--Bailey's Office 对质/警告 hook（适配 ModI18N）-->
+	<<silently>>
+		<<bailey_suspect "init">>
+		<<bailey_suspect_stage>>
+	<</silently>>
+	<<if _options is 1 and Time.hour gte 7 and Time.hour lte 9 and (Number($bailey_suspect_value) || 0) gte 80 and ($bailey_caught_cooldown_day is undefined or Time.days gt $bailey_caught_cooldown_day)>>
+		<<set _pb_has_hack to (($pub_hack_job is 3 and !$hacker_tasks.includes("bailey")) or (typeof isPubfameTaskAccepted === "function" and isPubfameTaskAccepted("bailey")))>>
+		<<if !_pb_has_hack and ($bailey_suspect_value gte 140 or $rng lte ($bailey_suspect_value - 50))>>
+			<span class="red">贝利忽然合上手里的账本，锐利的目光锁死在你身上，顺手带上了半掩的门："别急着走，小鬼。我最近发现账目和金库动静不太对劲——过来，把话说清楚。"</span>
+			<br><br>
+			<<set $pb_caught_type to "office_confront">>
+			<<set $pb_caught_loot to 0>>
+			<<set $bailey_caught_cooldown_day to Time.days>>
+			<<socialiseicon "angry">><<link [[面对贝利的质问|Bailey's piggy_banks caught]]>><</link>>
+			<br>
+			<<set _options to 2>>
+		<<else>>
+			<span class="red">（贝利的目光时不时扫向墙角的小金库与你的口袋，神色阴晴不定，显然早已起疑。）</span>
+			<br>
+			<<socialiseicon>><<link [[主动开口周旋试探|Bailey's piggy_banks caught]]>>
+				<<set $pb_caught_type to "office_confront">>
+				<<set $pb_caught_loot to 0>>
+				<<set $bailey_caught_cooldown_day to Time.days>>
+			<</link>>
+			<br><br>
+		<</if>>
+	<</if>>
+<</widget>>
+
+<<widget "bailey_hallway_suspect_intercept">>	<!--Orphanage 大厅 Lv.3 高度怀疑拦截-->
+	<<set $bus to "home">>
+	<<npc Bailey>><<person1>>
+	<<set $bailey_caught_cooldown_day to Time.days>>
+	<<set $pb_caught_type to "hallway_intercept">>
+	<<set $pb_caught_loot to 0>>
+	<<silently>><<bailey_suspect_stage>><</silently>>
+	一只手突然从侧面伸过来按住了你的肩膀。<span class="red">是贝利。</span>
+	<br><br>
+	<<He>>面无表情地将你逼到大厅角落，锐利的视线在你身上来回扫视。
+	<<if $money gte 30000>>
+		"最近我金库里的账老是对不上，" <<he>>伸手拍了拍你鼓囊囊的口袋，冷笑一声，"你身上这笔现钱，倒是跟我说说从哪来的？"
+	<<elseif Time.days - (Number($bailey_last_crime_day) || -99) lte 1>>
+		"昨天金库那边刚多出些不该有的撬痕，今天就又撞见你鬼鬼祟祟在大厅晃悠，" <<he>>声音冷得像冰，"说说看，你最近手脚是不是太不干净了？"
+	<<else>>
+		"别装傻了，小鬼。这段时间老有人盯上我办公室里的金库，除了你，这屋里还有谁敢伸这只手？"
+	<</if>>
+	<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1>>
+		<<He>>话音未落，指节忽然抵住你的下巴微微抬起，唇边勾起一丝危险又玩味的弧度："怎么，不想吃苦头的话，自己想想该拿什么来抵账。"
+	<</if>>
+	<br><br>
+	<<bailey_caught_choices>>
+<</widget>>
+
+<<widget "bailey_caught_choices">>		<!--抓包对质共用选项-->
+	<<silently>><<bailey_suspect_stage>><</silently>>
+	<<run
+		const val = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
+		const loot = V.pb_caught_type === "loot_ambush" ? Math.max(0, Math.round(Number(V.pb_caught_loot) || 0)) : 0;
+		const baseFine = Math.clamp(Math.round(val * 150), 5000, 50000);
+		V.pb_caught_fine = loot + baseFine;
+		let bluffBase = 500;
+		if (V.pb_caught_type === "loot_ambush") bluffBase = 750;
+		else if (V.pb_caught_type === "safe_trap" || V.pb_caught_type === "lockpick_fail") bluffBase = 650;
+		V.skulduggerydifficulty = Math.min(980, bluffBase + Math.round(val * 2));
+		T.pb_esc_min = 150 + Math.round(val * 1.5);
+		T.pb_esc_max = 750 + Math.round(val * 2);
+	>>
+	<<distracticon>><<link [[装作无事并开口狡辩|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "bluff">><</link>><<skulduggerydifficulty>>
+	<br>
+	<<if $money gte $pb_caught_fine>>
+		<<highicon>><<link [[主动交出赔偿金息事宁人|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "pay">><</link>> (<<printmoney $pb_caught_fine>>)
+		<br>
+	<<else>>
+		<span class="blue">主动交出赔偿金息事宁人 (<<printmoney $pb_caught_fine>>)（现金不足）</span>
+		<br>
+	<</if>>
+	<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1 or hasSexStat("promiscuity", 3)>>
+		<<ind>><<link [[贴近贝利软语妥协 (性)|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "seduce">><</link>><<glove>>
+		<br>
+	<</if>>
+	<<runicon>><<link [[趁隙挣脱并转身逃跑|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "escape">><</link>><<athleticsdifficulty _pb_esc_min _pb_esc_max>>
+	<br>
+	<<link [[咬牙沉默，等待贝利处置|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "punish">><</link>>
+	<br>
+<</widget>>
+
+<<widget "bailey_caught_apply_penalty">>		<!--统一抓包罚则结算：args[0] = "pay" | "seduce" | "beating"-->
+	<<set _pb_pen_mode to (_args[0] || "beating")>>
+	<<set _pb_pen_recovered to 0>>
+	<<set _pb_pen_fined to 0>>
+	<<set _pb_pen_confiscated to false>>
+	<<set _pb_pen_rent_doubled to false>>
+	<<run
+		const val = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
+		if (V.pb_caught_type === "loot_ambush" && _pb_pen_mode !== "pay") {
+			const loot = Math.max(0, Math.round(Number(V.pb_caught_loot) || 0));
+			const rec = Math.min(Math.max(0, Number(V.money) || 0), loot);
+			if (rec > 0) {
+				T.pb_pen_recovered = rec;
+			}
+		}
+	>>
+	<<if _pb_pen_recovered gt 0>>
+		<<money `-_pb_pen_recovered` "baileyRent">>
+		<<set $Baileys_money to (Number($Baileys_money) || 0) + _pb_pen_recovered>>
+		<<set $PC_rent_money_take_back to 0>>
+	<</if>>
+	<<if _pb_pen_mode is "pay">>
+		<<set _pb_actual_pay to Math.min(Math.max(0, Number($money) || 0), Math.max(0, Math.round(Number($pb_caught_fine) || 0)))>>
+		<<if _pb_actual_pay gt 0>>
+			<<money `-_pb_actual_pay` "baileyRent">>
+			<<set $Baileys_money to (Number($Baileys_money) || 0) + _pb_actual_pay>>
+			<<set $PC_rent_money_take_back to 0>>
+			<<set _pb_pen_fined to _pb_actual_pay>>
+		<</if>>
+		<<run
+			const cur = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
+			const floorVal = Math.min(cur, 35);
+			V.bailey_suspect_value = Math.clamp(Math.max(floorVal, cur - 70), 0, 200);
+			V.bailey_suspect_value_init_date = Time.days;
+		>>
+	<<elseif _pb_pen_mode is "seduce">>
+		<<bailey_suspect -55>>
+	<<else>>
+		<<run
+			const val = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
+			const wantConfiscate = (val >= 140 || V.pb_caught_type === "loot_ambush" || (Number(V.money) || 0) < 5000);
+			if (wantConfiscate && !V.bailey_confiscation && typeof baileyConfiscationBundle === "function" && typeof baileyConfiscationApply === "function") {
+				const penBundle = baileyConfiscationBundle(10000);
+				if (penBundle && Array.isArray(penBundle.items) && penBundle.items.length > 0) {
+					baileyConfiscationApply(penBundle);
+					T.pb_pen_confiscated = true;
+				}
+			}
+			if (!T.pb_pen_confiscated) {
+				const cash = Math.max(0, Number(V.money) || 0);
+				if (cash >= 5000) {
+					const fine = Math.min(cash, Math.clamp(Math.round(val * 100), 5000, 30000));
+					T.pb_pen_fined = fine;
+				} else if (V.pb_doubled_rent_amount !== V.rentmoney || V.pb_doubled_rent_stage !== V.rentstage) {
+					V.rentmoney = Math.max(10000, (Number(V.rentmoney) || 10000) * 2);
+					V.pb_doubled_rent_amount = V.rentmoney;
+					V.pb_doubled_rent_stage = V.rentstage;
+					T.pb_pen_rent_doubled = true;
+				}
+			}
+		>>
+		<<if _pb_pen_fined gt 0>>
+			<<money `-_pb_pen_fined` "baileyRent">>
+			<<set $Baileys_money to (Number($Baileys_money) || 0) + _pb_pen_fined>>
+			<<set $PC_rent_money_take_back to 0>>
+		<</if>>
+		<<bailey_suspect -55>>
+	<</if>>
+	<<run
+		V.bailey_safe_upgraded_until = Math.max(Number(V.bailey_safe_upgraded_until) || -1, Time.days + 5);
+		if (V.visited_today === Time.days) {
+			V.unlock = 0;
+			V.lock = Math.max(Number(V.lock) || 0, 850);
+		}
+		V.bailey_caught_cooldown_day = Time.days;
+	>>
+	<<silently>><<bailey_suspect_stage>><</silently>>
+<</widget>>
+
+<<widget "bailey_caught_clear_state">>
+	<<unset $pb_caught_type>>
+	<<unset $pb_caught_loot>>
+	<<unset $pb_caught_fine>>
+	<<unset $pb_resolve_action>>
+<</widget>>
+
+<<widget "bailey_caught_beating_outcome">>		<!--惩罚结算文本与进 Bailey Beating 统一入口-->
+	<<bailey_caught_apply_penalty "beating">>
+	<<if _pb_pen_recovered gt 0>>
+		<<He>>冷着脸把你手里的 <<printmoney _pb_pen_recovered>> 全数搜回。<br>
+	<</if>>
+	<<if _pb_pen_confiscated>>
+		<span class="red">"光打一顿不够长记性，" 贝利叫来手下顺手把你房间里的一批私人物品扣去抵账！</span><br>
+	<<elseif _pb_pen_fined gt 0>>
+		<span class="red">贝利顺手翻走你身上的 <<printmoney _pb_pen_fined>> 当作惩戒罚金塞回抽屉！</span><br>
+	<<elseif _pb_pen_rent_doubled>>
+		<span class="red">"身上连像样的油水都榨不出来？行，这周的房租直接给你翻倍！"</span><br>
+	<</if>>
+	<span class="orange">贝利随后给金库加装了更严密的锁具（未来数日撬锁难度大幅提高）。</span><<bailey_suspect "minus">>
+	<br><br>
+	<<He>>一把揪住你按在身前，脸色阴狠："今天非得让你长长记性不可。"
+	<br><br>
+	<<bailey_caught_clear_state>>
+	<<link [[被贝利按住教训|Bailey Beating]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<br>
+<</widget>>
+
+:: Bailey's piggy_banks caught
+<<set $outside to 0>><<set $location to "home">><<effects>>
+<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+<<set $bailey_caught_cooldown_day to Time.days>>
+<<silently>>
+	<<bailey_suspect "init">>
+	<<bailey_suspect_stage>>
+<</silently>>
+
+<<if $pb_caught_type is "safe_trap">>
+	办公室的门"砰"地被一脚踢开。<span class="red">贝利阴沉着脸跨步走进来，冷冷地盯着还蹲在金库警报锁前的你。</span>
+	<br><br>
+	"我特意换上的防盗机关果然没有白装，" <<he>>缓步逼近，声音里带着毫不掩饰的怒意，"小鬼，胆子肥到敢直接动我的暗锁了？"
+<<elseif $pb_caught_type is "lockpick_fail">>
+	还没等你来得及把开锁工具藏好，办公室的门把手突然拧转——<span class="red">贝利推门而入，正巧把蹲在金库前的你抓了个现行。</span>
+	<br><br>
+	"果然是你，" <<he>>反手带上门挡住退路，眼神冷得像刀，"这几天账目不对、锁孔留痕，我还真以为有外面的人潜进来过。"
+<<elseif $pb_caught_type is "loot_ambush">>
+	门外早就等着这一刻似的，<span class="red">贝利冷笑着堵在门口，目光在你手中的钞票与敞开的金库门之间来回扫了一圈。</span>
+	<br><br>
+	<<if (Number($pb_caught_loot) || 0) gt 0>>
+		"人赃俱获啊，小鬼，" <<he>>一步步逼近，指节捏得咯吱作响，"拿着刚从我金库里掏出来的 <<printmoney $pb_caught_loot>>，你打算怎么走出这扇门？"
+	<<else>>
+		"人赃俱获啊，小鬼，" <<he>>一步步逼近，反手堵住门口，"连空金库都要翻个底朝天，你倒是越来越不把我放在眼里了？"
+	<</if>>
+<<elseif $pb_caught_type is "office_confront">>
+	贝利靠在办公桌沿，双臂环胸冷冷地审视着你，目光有意无意地扫向角落里的小金库。
+	<br><br>
+	"我最近发现金库里的钱总是不明不白地少，" <<he>>语气平淡却压迫感十足，"平时进出这间屋子又老实不了几天的，也就只有你了。说吧，你想怎么解决？"
+<<else>>
+	贝利阴沉着脸站在你面前，眼神冷冷地锁死你的退路："平时小打小闹我懒得计较，但动到我小金库头上，你真当我是瞎的？"
+<</if>>
+<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1>>
+	<br><br>
+	<<He>>眯起眼睛打量着你的反应，似乎并不急着立刻动手，而是在等你先表态。
+<</if>>
+<br><br>
+<<bailey_caught_choices>>
+
+:: Bailey's piggy_banks caught resolve
+<<set $outside to 0>><<set $location to "home">><<effects>>
+<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+<<set $bailey_caught_cooldown_day to Time.days>>
+
+<<if $pb_resolve_action is "bluff">>
+	<<if $pb_caught_type is "loot_ambush">>
+		你强装镇定地飞快把口袋按住，随便扯起孤儿院杂物与账单的借口试图转移视线。
+	<<elseif $pb_caught_type is "safe_trap" or $pb_caught_type is "lockpick_fail">>
+		你立刻把工具藏进袖口，硬着头皮辩解自己只是听见办公室里有异响进来看看。
+	<<else>>
+		你神色自若地迎上<<his>>的目光，把所有异常动静都推到了漏风的窗户与走廊里跑闹的孤儿身上。
+	<</if>>
+	<br><br>
+	<<skulduggerycheck>>
+	<<skulduggeryuse>>
+	<br><br>
+	<<if $skulduggerysuccess is 1>>
+		贝利盯着你看了足足几秒，虽然眼底仍有疑色，但终究没有找到直接咬死你的把柄。
+		<br>
+		"最好真是这样，" <<he>>冷哼一声摆摆手，"滚出去，别让我再看见你靠近这里。"
+		<<bailey_suspect -15>><<bailey_suspect "minus">>
+		<br><br>
+		<<bailey_caught_clear_state>>
+		<<link [[赶紧离开|Orphanage]]>><<endevent>><</link>>
+		<br>
+	<<else>>
+		贝利冷笑一声，根本不吃这一套，猛地伸手攥住了你的衣领："少跟我扯这些鬼话，当我是三岁小孩吗？"
+		<br><br>
+		<<bailey_caught_beating_outcome>>
+	<</if>>
+
+<<elseif $pb_resolve_action is "pay">>
+	<<bailey_caught_apply_penalty "pay">>
+	你深吸一口气，老老实实掏出 <<printmoney _pb_pen_fined>> 递到贝利手里。
+	<br><br>
+	贝利接过钞票当面清点了一遍，脸色总算缓和了些，顺手将钱锁回抽屉里：
+	"算你识相。记住这次的教训——从今天起金库门锁我会换掉，别再让我逮到第二次。"
+	<br><br>
+	<span class="green">这笔赔款暂时平息了贝利的怀疑，不过金库短期内已被重点加固。</span><<bailey_suspect "minus">>
+	<br><br>
+	<<bailey_caught_clear_state>>
+	<<link [[离开|Orphanage]]>><<endevent>><</link>>
+	<br>
+
+<<elseif $pb_resolve_action is "seduce">>
+	<<bailey_caught_apply_penalty "seduce">>
+	你没有急着辩解或后退，反而顺着<<his>>的力道主动贴近了些，仰起脸放软了声音："贝利……钱的事，非得用这么生分的方式算账吗？"
+	<br><br>
+	<<if _pb_pen_recovered gt 0>>
+		贝利冷哼一声，随手把你怀里揣着的 <<printmoney _pb_pen_recovered>> 抽了回去，随即另一只手扣住你的腰将你压在办公桌边。
+	<<else>>
+		贝利盯着你看了片刻，眼底的怒意渐渐化作某种居高临下的玩味，伸手扣住你的腰将你压向办公桌。
+	<</if>>
+	<br>
+	"既然你这么懂事，那就亲自把这笔账算清吧。" <<glove>><<npcincr Bailey love 1>>
+	<br><br>
+	<span class="orange">贝利事后依然换了更牢固的锁，但至少眼下不再揪着金库的旧账不放。</span><<bailey_suspect "minus">>
+	<br><br>
+	<<bailey_caught_clear_state>>
+	<<link [[顺从地迎接惩罚|Bailey Office Sex]]>><<set $molestationstart to 1>><<set $phase to 0>><</link>>
+	<br>
+
+<<elseif $pb_resolve_action is "escape">>
+	<<if $athleticsSuccess>>
+		趁贝利抬手去锁门或者逼近的空隙，你矮身一滑绕过<<his>>的手臂，猛地拉开门冲进大厅人群！
+		<<gathletics>><<athletics 2>>
+		<<bailey_suspect 10 "nomul">>
+		<br><br>
+		身后传来贝利怒极的低骂声，但大厅里其他孤儿的动静暂时绊住了<<him>>的脚步。<span class="red">虽然暂时脱了身，贝利对你的怀疑反倒更深了一分。</span><<bailey_suspect "plus">>
+		<br><br>
+		<<bailey_caught_clear_state>>
+		<<link [[趁乱溜进大厅|Orphanage]]>><<endevent>><</link>>
+		<br>
+	<<else>>
+		你刚迈出半步想往门外冲，手腕就被贝利反手死死扣住，整个人被狠狠拽了回来！
+		<<gathletics>><<athletics 1>>
+		<br><br>
+		"还想往哪跑？" <<He>>冷笑着将你反剪按住。
+		<br><br>
+		<<bailey_caught_beating_outcome>>
+	<</if>>
+
+<<else>>
+	你咬紧牙关一言不发，任由贝利脸色越沉越冷。
+	<br><br>
+	<<bailey_caught_beating_outcome>>
+<</if>>
