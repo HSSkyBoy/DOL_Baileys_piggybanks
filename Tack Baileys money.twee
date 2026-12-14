@@ -37,10 +37,10 @@
 		<<bailey_suspect "plus">>
 		<br>
 		<<bailey_suspect 5>>
-	<<elseif _Baileys_money lt 10000>>
-		太惨了！金库里头只有少许的铜板，贝利该不会还有其他地方藏钱吧？<br>
 	<<elseif _Baileys_money lte 0>>
 		<span class="red">金库里头空空如也</span>，贝利也有没钱的时候吗？肯定是藏到其他地方去了！<br>
+	<<elseif _Baileys_money lt 10000>>
+		太惨了！金库里头只有少许的铜板，贝利该不会还有其他地方藏钱吧？<br>
 	<</if>>
 	<<crimeUp 10 "thievery">>	
 <<else>>	
@@ -81,7 +81,7 @@
 	RNG(小于25则金库里没钱)：$rng | 堵门判定：_pb_ambush_roll / _pb_ambush_chance（怀疑值：$bailey_suspect_value，Lv.$bailey_suspect）<br>
 	<<set _Baileys_money_temp to $Baileys_money + _Baileys_money>>
 	贝利的存款共有= <<printmoney _Baileys_money_temp>> _Baileys_money_temp ，被你清空金库后剩 <<printmoney $Baileys_money>> $Baileys_money<br>
-	renttime=$renttime<br>
+	renttime=<<print ($rentTime ?? $renttime)>><br>
 	PC_rent_money_take_back=<<printmoney $PC_rent_money_take_back>> $PC_rent_money_take_back<br>
 	random_seed= _random_seed<br>
 	<<link [[给贝利塞点钱(debug)|Bailey's Office]]>><<set $Baileys_money += 10000>><</link>><br>

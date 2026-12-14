@@ -6,7 +6,7 @@
 		<<bailey_suspect_stage>>
 	<</silently>>
 	<<if _options is 1 and Time.hour gte 7 and Time.hour lte 9 and (Number($bailey_suspect_value) || 0) gte 80 and ($bailey_caught_cooldown_day is undefined or Time.days gt $bailey_caught_cooldown_day)>>
-		<<set _pb_has_hack to (($pub_hack_job is 3 and !$hacker_tasks.includes("bailey")) or (typeof isPubfameTaskAccepted === "function" and isPubfameTaskAccepted("bailey")))>>
+		<<set _pb_has_hack to (($pub_hack_job is 3 and !$hacker_tasks?.includes("bailey")) or (typeof isPubfameTaskAccepted === "function" and isPubfameTaskAccepted("bailey")))>>
 		<<if !_pb_has_hack and ($bailey_suspect_value gte 140 or $rng lte ($bailey_suspect_value - 50))>>
 			<span class="red">贝利忽然合上手里的账本，锐利的目光锁死在你身上，顺手带上了半掩的门："别急着走，小鬼。我最近发现账目和金库动静不太对劲——过来，把话说清楚。"</span>
 			<br><br>
@@ -31,7 +31,7 @@
 
 <<widget "bailey_hallway_suspect_intercept">>	<!--Orphanage 大厅 Lv.3 高度怀疑拦截-->
 	<<set $bus to "home">>
-	<<npc Bailey>><<person1>>
+	<<endevent>><<npc Bailey>><<person1>>
 	<<set $bailey_caught_cooldown_day to Time.days>>
 	<<set $pb_caught_type to "hallway_intercept">>
 	<<set $pb_caught_loot to 0>>
@@ -46,7 +46,7 @@
 	<<else>>
 		"别装傻了，小鬼。这段时间老有人盯上我办公室里的金库，除了你，这屋里还有谁敢伸这只手？"
 	<</if>>
-	<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1>>
+	<<if (C?.npc?.Bailey?.love gte 10) or $baileyseduced is 1>>
 		<<He>>话音未落，指节忽然抵住你的下巴微微抬起，唇边勾起一丝危险又玩味的弧度："怎么，不想吃苦头的话，自己想想该拿什么来抵账。"
 	<</if>>
 	<br><br>
@@ -76,7 +76,7 @@
 		<span class="blue">主动交出赔偿金息事宁人 (<<printmoney $pb_caught_fine>>)（现金不足）</span>
 		<br>
 	<</if>>
-	<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1 or hasSexStat("promiscuity", 3)>>
+	<<if (C?.npc?.Bailey?.love gte 10) or $baileyseduced is 1 or hasSexStat("promiscuity", 3)>>
 		<<ind>><<link [[贴近贝利软语妥协 (性)|Bailey's piggy_banks caught resolve]]>><<set $pb_resolve_action to "seduce">><</link>><<glove>>
 		<br>
 	<</if>>
@@ -86,7 +86,7 @@
 	<br>
 <</widget>>
 
-<<widget "bailey_caught_apply_penalty">>		<!--统一抓包罚则结算：args[0] = "pay" | "seduce" | "beating"-->
+<<widget "bailey_caught_apply_penalty">>		<!--统一抓包罚则结算：_args[0] = "pay" | "seduce" | "beating"-->
 	<<set _pb_pen_mode to (_args[0] || "beating")>>
 	<<set _pb_pen_recovered to 0>>
 	<<set _pb_pen_fined to 0>>
@@ -96,7 +96,7 @@
 		const val = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
 		if (V.pb_caught_type === "loot_ambush" && _pb_pen_mode !== "pay") {
 			const loot = Math.max(0, Math.round(Number(V.pb_caught_loot) || 0));
-			const rec = Math.min(Math.max(0, Number(V.money) || 0), loot);
+			const rec = Math.min(Math.floor(Math.max(0, Number(V.money) || 0)), loot);
 			if (rec > 0) {
 				T.pb_pen_recovered = rec;
 			}
@@ -108,7 +108,7 @@
 		<<set $PC_rent_money_take_back to 0>>
 	<</if>>
 	<<if _pb_pen_mode is "pay">>
-		<<set _pb_actual_pay to Math.min(Math.max(0, Number($money) || 0), Math.max(0, Math.round(Number($pb_caught_fine) || 0)))>>
+		<<set _pb_actual_pay to Math.min(Math.floor(Math.max(0, Number($money) || 0)), Math.max(0, Math.round(Number($pb_caught_fine) || 0)))>>
 		<<if _pb_actual_pay gt 0>>
 			<<money `-_pb_actual_pay` "baileyRent">>
 			<<set $Baileys_money to (Number($Baileys_money) || 0) + _pb_actual_pay>>
@@ -128,21 +128,25 @@
 			const val = Math.clamp(Math.round(Number(V.bailey_suspect_value) || 0), 0, 200);
 			const wantConfiscate = (val >= 140 || V.pb_caught_type === "loot_ambush" || (Number(V.money) || 0) < 5000);
 			if (wantConfiscate && !V.bailey_confiscation && typeof baileyConfiscationBundle === "function" && typeof baileyConfiscationApply === "function") {
-				const penBundle = baileyConfiscationBundle(10000);
-				if (penBundle && Array.isArray(penBundle.items) && penBundle.items.length > 0) {
-					baileyConfiscationApply(penBundle);
-					T.pb_pen_confiscated = true;
-				}
+				try {
+					const penBundle = baileyConfiscationBundle(10000);
+					if (penBundle && Array.isArray(penBundle.items) && penBundle.items.length > 0) {
+						baileyConfiscationApply(penBundle);
+						T.pb_pen_confiscated = true;
+					}
+				} catch (e) {}
 			}
 			if (!T.pb_pen_confiscated) {
-				const cash = Math.max(0, Number(V.money) || 0);
+				const cash = Math.floor(Math.max(0, Number(V.money) || 0));
+				const rentKey = typeof V.rentMoney === "number" ? "rentMoney" : "rentmoney";
+				const stageKey = typeof V.rentStage !== "undefined" ? "rentStage" : "rentstage";
 				if (cash >= 5000) {
 					const fine = Math.min(cash, Math.clamp(Math.round(val * 100), 5000, 30000));
 					T.pb_pen_fined = fine;
-				} else if (V.pb_doubled_rent_amount !== V.rentmoney || V.pb_doubled_rent_stage !== V.rentstage) {
-					V.rentmoney = Math.max(10000, (Number(V.rentmoney) || 10000) * 2);
-					V.pb_doubled_rent_amount = V.rentmoney;
-					V.pb_doubled_rent_stage = V.rentstage;
+				} else if (V.pb_doubled_rent_amount !== V[rentKey] || V.pb_doubled_rent_stage !== V[stageKey]) {
+					V[rentKey] = Math.max(10000, (Number(V[rentKey]) || 10000) * 2);
+					V.pb_doubled_rent_amount = V[rentKey];
+					V.pb_doubled_rent_stage = V[stageKey];
 					T.pb_pen_rent_doubled = true;
 				}
 			}
@@ -195,7 +199,7 @@
 
 :: Bailey's piggy_banks caught
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+<<if !Array.isArray($npc) or !$npc.includes("Bailey") or $npc[0] isnot "Bailey">><<endevent>><<npc Bailey>><<person1>><<else>><<person1>><</if>>
 <<set $bailey_caught_cooldown_day to Time.days>>
 <<silently>>
 	<<bailey_suspect "init">>
@@ -225,7 +229,7 @@
 <<else>>
 	贝利阴沉着脸站在你面前，眼神冷冷地锁死你的退路："平时小打小闹我懒得计较，但动到我小金库头上，你真当我是瞎的？"
 <</if>>
-<<if (C.npc.Bailey and C.npc.Bailey.love gte 10) or $baileyseduced is 1>>
+<<if (C?.npc?.Bailey?.love gte 10) or $baileyseduced is 1>>
 	<br><br>
 	<<He>>眯起眼睛打量着你的反应，似乎并不急着立刻动手，而是在等你先表态。
 <</if>>
@@ -234,7 +238,7 @@
 
 :: Bailey's piggy_banks caught resolve
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<if !$npc.includes("Bailey")>><<npc Bailey>><<person1>><</if>>
+<<if !Array.isArray($npc) or !$npc.includes("Bailey") or $npc[0] isnot "Bailey">><<endevent>><<npc Bailey>><<person1>><<else>><<person1>><</if>>
 <<set $bailey_caught_cooldown_day to Time.days>>
 
 <<if $pb_resolve_action is "bluff">>

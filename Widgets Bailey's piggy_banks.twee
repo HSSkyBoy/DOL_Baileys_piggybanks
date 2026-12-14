@@ -4,9 +4,9 @@
 	<<if $Baileys_money is undefined>> 								<!--第一次触发事件初始化贝利存款-->
 		<<set $Baileys_money to random(50000, 100000) * random(30, 60)>> <!--(Time.days + random(30, 90)防止一开新档就去撬金库导致贝利存款为0-->
 		<<set $Baileys_money_refresh to Time.days +7>>		<!--下一次被利存款刷新日-->
-		<<set $Baileys_PC_rent_money to $rentmoney>>		<!--贝利打算收取的租金-->
+		<<set $Baileys_PC_rent_money to ($rentMoney ?? $rentmoney ?? 0)>>		<!--贝利打算收取的租金-->
 		<<set $Baileys_money_init_date to Time.days>>		<!--本次贝利存款刷新日，用于下次计算刷新-->
-		<<if $renttime gte 5 and Time.days gt 7>>			<!--被贝利收租金三日内可取回刷新，须至少被收取一次(被卖掉也算)-->
+		<<if ($rentTime ?? $renttime ?? 0) gte 5 and Time.days gt 7>>			<!--被贝利收租金三日内可取回刷新，须至少被收取一次(被卖掉也算)-->
 			<<set $PC_rent_money_take_back to $Baileys_PC_rent_money>>	<!--被贝利收租金三日内可取回，金额初始化-->
 		<<else>>
 			<<set $PC_rent_money_take_back to 0>>
@@ -26,11 +26,11 @@
 			<<if $Baileys_money lte 0>>							<!--防止贝利的钱被偷光后无法再生-->
 				<<set $Baileys_money to random(50000, 100000) * random(30, 90)>>
 			<</if>>	
-			<<if $renttime gte 5 >>									<!--被贝利收租金三日内可取回刷新(被卖掉也算)-->
+			<<if ($rentTime ?? $renttime ?? 0) gte 5 >>									<!--被贝利收租金三日内可取回刷新(被卖掉也算)-->
 				<<set $Baileys_money += $Baileys_PC_rent_money>>
 				<<set $PC_rent_money_take_back to $Baileys_PC_rent_money>>
 			<<else>>
-				<<set $Baileys_PC_rent_money to $rentmoney>>
+				<<set $Baileys_PC_rent_money to ($rentMoney ?? $rentmoney ?? 0)>>
 			<</if>>	
 			<<set $Baileys_money_refresh to Time.days + 7>>			<!--设置下一次贝利存款刷新日-->
 			<<set $Baileys_money_init_date to Time.days>>			<!--本次贝利存款刷新日，用于下次计算刷新-->
@@ -154,7 +154,9 @@
 			if (typeof V.bailey_prev_crime_day !== "number" || !Number.isFinite(V.bailey_prev_crime_day)) {
 				V.bailey_prev_crime_day = -99;
 			}
-			const delta = Number(args[0]);
+			const arg0 = Array.isArray(T.args) ? T.args[0] : undefined;
+			const arg1 = Array.isArray(T.args) ? T.args[1] : undefined;
+			const delta = Number(arg0);
 			if (Number.isFinite(delta) && delta !== 0) {
 				if (delta < 0) {
 					V.bailey_suspect_value = Math.clamp(Math.round(V.bailey_suspect_value + delta), 0, 200);
@@ -164,7 +166,7 @@
 						V.bailey_last_crime_day = Time.days;
 					}
 					let mul = 1;
-					if (args[1] !== "nomul") {
+					if (arg1 !== "nomul") {
 						const gap = Time.days - V.bailey_prev_crime_day;
 						if (gap >= 28) mul = 1;
 						else if (gap >= 14) mul = 1.5;
@@ -199,16 +201,16 @@
 	<<if _Baileys_money is undefined>><<set _Baileys_money to 0>><</if>>
 	<<if $PC_rent_money_take_back is undefined>><<set $PC_rent_money_take_back to 0>><</if>>
 	<<set _Baileys_money += $PC_rent_money_take_back>>
-	<<if $renttime gte 5 and $PC_rent_money_take_back isnot 0>>			<!--被贝利收租金三日内可取回-->
+	<<if ($rentTime ?? $renttime ?? 0) gte 5 and $PC_rent_money_take_back isnot 0>>			<!--被贝利收租金三日内可取回-->
 		你在金库里发现了熟悉的东西，<span class="gold">那是你上缴给贝利的租金！</span><br>
 		<div id="rent_money_take_back">
 			你打算......：<br>
-			<<link "拿走">><<bailey_suspect "plusss">>
+			<<link "拿走">>
 				<<set $PC_rent_money_take_back to 0>>
 				<<stress -50>>
 				<<bailey_suspect 50>>
 				<<replace #rent_money_take_back>>失而复得的感觉非常好<<llstress>><<bailey_suspect "plusss">><</replace>>
-			<</link>>
+			<</link>><<bailey_suspect "plusss">>
 		</div>			
 	<</if>>
 	<br>
@@ -229,7 +231,7 @@
 				你在金库旁的杂物箱里翻出了几件之前被贝利没收的便宜衣物（贵重物品和家具都锁在深处拿不走）：
 				<br>
 				<<for _ci range _pb_cheap_pick>>
-					<<clothingicon _ci.item _ci.slot>> <<print (_ci.item?.cn_name_cap || setup.clothes.all?.find(e => e.name === _ci.name)?.cn_name_cap || _ci.name)>>（<<printmoney _ci.value>>）
+					<<clothingicon _ci.item _ci.slot>> <<print (_ci.item?.cn_name_cap || _ci.item?.name_cap || setup.clothes.all?.find(e => e.name === _ci.name)?.cn_name_cap || _ci.name)>>（<<printmoney _ci.value>>）
 				<</for>>
 				<br>
 				<<capture _pb_cheap_pick>>
@@ -386,7 +388,7 @@
 	游戏开始过了<<print Time.days>>天 <br>
 	<<link [[金库有玩家的上贡(DeBug)|$passage]]>>
 		<<set $PC_rent_money_take_back to 20000>>
-		<<set $renttime to 5>>
+		<<if $rentTime isnot undefined>><<set $rentTime to 5>><<else>><<set $renttime to 5>><</if>>
 	<</link>><br>
 	<<link [[金库没有玩家的上贡(DeBug)|$passage]]>>
 		<<set $PC_rent_money_take_back to 0>>
