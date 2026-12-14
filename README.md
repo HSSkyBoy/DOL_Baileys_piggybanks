@@ -10,6 +10,16 @@
 * 在贝利办公室、家中添加 “贝利的小金库”，PC可于特定时段去尝试撬开它爆贝利金币。
 
 # 更新日志  
+## 0.4.1
+1.修复 `<<bailey_suspect>>` 怀疑值计算报错并导致抓包/白天事件链接无法点击的问题：
+* 修复 `<<run>>` 内误写 `args[0]` / `args[1]`（未定义）导致的 `ReferenceError: args is not defined`（改用 `T.args`）
+* 修复 `<<link "拿走">>` 怀疑度提示位置，确保正常显示 `|贝利怀疑+++`
+
+2.增强版本兼容与抓包剧情稳定性：
+* 同时兼容 DoL `0.5.12.x`（`$rentmoney` / `$renttime` / `$rentstage`）与 `0.5.13+`（`$rentMoney` / `$rentTime` / `$rentStage`），以及英文版衣物名称回退
+* 强化进入 `Bailey Beating` / `Bailey Office Sex` 前的贝利 NPC 槽位绑定检查、`$hacker_tasks` / `C.npc.Bailey` 可选链保护、没收异常兜底与扣款取整
+* 修复 `Tack Bailey's money` 中 `_Baileys_money <= 0` 分支被 `< 10000` 遮蔽的问题
+
 ## 0.4.0
 1.联动 0.5.12 贝利没收系统：
 * 成功撬开小金库时，若存在被贝利没收的物品，可顺手偷回**部分较便宜的衣物**（单价 ≤ £50，最多带走半数且上限 3 件）
